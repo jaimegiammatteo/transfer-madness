@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TGM CHRISTMAS CONTEST — LEADERBOARD</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06110C; --panel:#0C1C14; --panel2:#11261B; --border:#1D3A2A;
+  --red:#E8333F; --green:#2FBF71; --gold:#FFC83D; --silver:#C9D3DC; --bronze:#D98B4A;
+  --text:#F2F5F0; --muted:#7E9A8A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Barlow Condensed',sans-serif;height:100vh;width:100vw;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 45% 55% at 12% 30%,rgba(232,51,63,.10),transparent 70%),
+             radial-gradient(ellipse 45% 55% at 88% 70%,rgba(47,191,113,.08),transparent 70%);}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.flake{position:absolute;top:-10px;color:#fff;opacity:.35;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px);}}
+
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;padding:1.6vh 1.6vw 1.2vh;gap:1.4vh;}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative;padding-bottom:1vh;}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:repeating-linear-gradient(90deg,var(--red) 0 24px,#fff 24px 36px,var(--green) 36px 60px,#fff 60px 72px);}
+.h-title{font-family:'Bebas Neue',sans-serif;font-size:5.2vh;letter-spacing:.4vh;line-height:1;
+  background:linear-gradient(135deg,var(--red),var(--gold) 55%,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.h-sub{font-size:1.6vh;letter-spacing:.4vh;color:var(--muted);text-transform:uppercase;}
+.h-mid{display:flex;gap:1.2vw;align-items:center;}
+.pill{font-family:'Bebas Neue',sans-serif;border:1px solid var(--border);background:var(--panel);border-radius:1vh;padding:.6vh 1.2vw;text-align:center;}
+.pill .n{font-size:4.2vh;line-height:1;color:var(--gold);}
+.pill .l{font-family:'Barlow Condensed',sans-serif;font-size:1.3vh;letter-spacing:.3vh;color:var(--muted);text-transform:uppercase;}
+.h-right{display:flex;flex-direction:column;align-items:flex-end;gap:.6vh;}
+.sync-status{font-size:1.3vh;letter-spacing:.25vh;padding:.4vh 1vh;border-radius:1vh;border:1px solid var(--border);color:var(--muted);}
+.sync-status.ok{border-color:rgba(47,191,113,.5);color:var(--green);}
+.sync-status.loading{border-color:rgba(255,200,61,.5);color:var(--gold);}
+.sync-status.err{border-color:rgba(232,51,63,.6);color:var(--red);}
+.sync-status.demo{border-color:rgba(255,200,61,.6);color:var(--gold);}
+.last-sync{font-size:1.3vh;letter-spacing:.2vh;color:var(--muted);}
+
+/* LAYOUT */
+.main{display:grid;grid-template-columns:1.25fr 1fr;gap:1.4vw;flex:1;min-height:0;}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:1.4vh;padding:1.6vh 1.4vw;display:flex;flex-direction:column;gap:1.2vh;min-height:0;position:relative;overflow:hidden;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--red);}
+.panel.green::before{background:var(--green);}
+.panel.gold::before{background:var(--gold);}
+.p-head{display:flex;justify-content:space-between;align-items:baseline;flex-shrink:0;}
+.p-title{font-family:'Bebas Neue',sans-serif;font-size:3.4vh;letter-spacing:.3vh;line-height:1;}
+.p-prize{font-family:'Bebas Neue',sans-serif;font-size:3vh;color:var(--gold);letter-spacing:.2vh;}
+.p-note{font-size:1.5vh;color:var(--muted);letter-spacing:.15vh;text-transform:uppercase;}
+.right{display:flex;flex-direction:column;gap:1.4vh;min-height:0;}
+.right .panel{flex:1;}
+
+/* PODIUM */
+.podium{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:1vw;align-items:end;flex-shrink:0;}
+.pod{border-radius:1.2vh;padding:1.4vh 1vw;text-align:center;border:2px solid var(--border);background:var(--panel2);display:flex;flex-direction:column;gap:.3vh;min-width:0;}
+.pod.p1{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,200,61,.16),var(--panel2));padding:2.4vh 1vw;}
+.pod.p2{border-color:var(--silver);}
+.pod.p3{border-color:var(--bronze);}
+.pod .place{font-family:'Bebas Neue',sans-serif;font-size:2.2vh;letter-spacing:.3vh;}
+.pod.p1 .place{color:var(--gold);} .pod.p2 .place{color:var(--silver);} .pod.p3 .place{color:var(--bronze);}
+.pod .name{font-family:'Bebas Neue',sans-serif;font-size:4vh;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pod.p1 .name{font-size:5vh;}
+.pod .num{font-family:'Bebas Neue',sans-serif;font-size:6vh;line-height:1;}
+.pod.p1 .num{font-size:8vh;color:var(--gold);}
+.pod .lbl{font-size:1.4vh;letter-spacing:.25vh;color:var(--muted);text-transform:uppercase;}
+.pod .money{font-family:'Bebas Neue',sans-serif;font-size:2.6vh;letter-spacing:.2vh;color:var(--green);}
+
+/* LISTS */
+.list{display:flex;flex-direction:column;gap:.7vh;min-height:0;overflow:hidden;flex:1;}
+.row{flex-shrink:0;display:grid;grid-template-columns:4vh 1fr auto;align-items:center;gap:1vw;background:var(--panel2);border:1px solid var(--border);border-radius:.9vh;padding:.7vh 1vw;position:relative;overflow:hidden;}
+.row .bar{position:absolute;left:0;top:0;bottom:0;background:rgba(47,191,113,.12);z-index:0;transition:width .8s ease;}
+.row > *:not(.bar){position:relative;z-index:1;}
+.row .rk{font-family:'Bebas Neue',sans-serif;font-size:2.6vh;color:var(--muted);text-align:center;}
+.row .nm{font-family:'Bebas Neue',sans-serif;font-size:2.8vh;letter-spacing:.1vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row .val{font-family:'Bebas Neue',sans-serif;font-size:3vh;text-align:right;}
+.row .sub{font-size:1.5vh;color:var(--muted);letter-spacing:.1vh;margin-left:.6vw;}
+.row.lead{border-color:var(--gold);}
+.row.lead .rk{color:var(--gold);}
+.row.dim{opacity:.55;}
+.empty{font-size:2.2vh;color:var(--muted);text-align:center;padding:2vh 0;letter-spacing:.15vh;}
+
+/* DAILY WINNERS STRIP */
+.days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.6vw;flex-shrink:0;}
+.day{background:var(--panel2);border:1px solid var(--border);border-radius:.9vh;padding:.7vh .4vw;text-align:center;min-width:0;}
+.day.today{border-color:var(--gold);}
+.day .d{font-size:1.3vh;letter-spacing:.2vh;color:var(--muted);text-transform:uppercase;}
+.day .w{font-family:'Bebas Neue',sans-serif;font-size:2vh;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.day.future .w{color:var(--muted);}
+
+.footer{display:flex;justify-content:space-between;font-size:1.3vh;letter-spacing:.25vh;color:var(--muted);flex-shrink:0;text-transform:uppercase;}
+.refresh-btn{background:var(--panel);border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:1.3vh;letter-spacing:.2vh;padding:.4vh 1vh;border-radius:.8vh;cursor:pointer;opacity:.5;}
+.refresh-btn:hover{opacity:1;}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="app">
+  <div class="header">
+    <div>
+      <div class="h-title">TGM Christmas Contest</div>
+      <div class="h-sub">Dec 14 – Dec 23 · $2,500 in prizes</div>
+    </div>
+    <div class="h-mid">
+      <div class="pill"><div class="n" id="officeTotal">0</div><div class="l">Office TPVs</div></div>
+      <div class="pill"><div class="n" id="daysLeft">–</div><div class="l" id="daysLeftLbl">Dialing days left</div></div>
+    </div>
+    <div class="h-right">
+      <div class="sync-status loading" id="syncStatus">SYNCING…</div>
+      <div class="last-sync" id="lastSync">LAST SYNC: –</div>
+      <button class="refresh-btn" onclick="fetchData()">⟳ REFRESH NOW</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="p-head">
+        <div class="p-title">Top 3 · Most TPVs</div>
+        <div class="p-prize">$1,000 · $500 · $250</div>
+      </div>
+      <div class="podium" id="podium"></div>
+      <div class="p-note" style="margin-top:.4vh">Chasing the podium</div>
+      <div class="list" id="chasers"></div>
+    </div>
+
+    <div class="right">
+      <div class="panel green">
+        <div class="p-head">
+          <div class="p-title" id="dailyTitle">Today's Daily Prize</div>
+          <div class="p-prize">$75</div>
+        </div>
+        <div class="p-note" id="dailyNote">Most TPVs over 5 minutes today</div>
+        <div class="list" id="daily"></div>
+      </div>
+      <div class="panel gold">
+        <div class="p-head">
+          <div class="p-title">Best TPV Avg</div>
+          <div class="p-prize">$150</div>
+        </div>
+        <div class="p-note" id="avgNote">Longest average TPV time · 10+ TPVs to qualify</div>
+        <div class="list" id="avg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="days" id="days"></div>
+  <div class="footer">
+    <div>Daily prize Mon–Fri · Saturday counts toward Top 3 &amp; Best TPV Avg</div>
+    <div>Winners announced Wednesday, Dec 23</div>
+  </div>
+</div>
+
+<script>
+// ===== SETTINGS =====
+// Paste the Google Sheet ID between the quotes (the long code in the sheet's URL).
+// Leave it empty to preview with demo numbers.
+const SHEET_ID = '';
+const SHEET_TAB = 'Daily';
+const MIN_TPVS_FOR_AVG = 10;
+const SHOW_CHASERS = 8;
+const SHOW_DAILY = 6;
+const SHOW_AVG = 6;
+// Contest dialing days for the daily prize (Mon–Fri). Saturday Dec 19 counts for totals only.
+const DAILY_DAYS = ['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-21','2026-12-22','2026-12-23'];
+const CONTEST_START = '2026-12-14', CONTEST_END = '2026-12-23';
+
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_TAB)}`;
+
+// ===== HELPERS =====
+function pad(n){return String(n).padStart(2,'0');}
+function isoLocal(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+function todayISO(){return isoLocal(new Date());}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function parseDate(v){
+  if(v==null||v==='') return null;
+  const s=String(v);
+  let m=s.match(/^Date\((\d+),(\d+),(\d+)/);           // GViz date
+  if(m) return `${m[1]}-${pad(+m[2]+1)}-${pad(+m[3])}`;
+  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);             // 2026-12-14
+  if(m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);   // 12/14 or 12/14/2026
+  if(m){let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):2026;return `${y}-${pad(m[1])}-${pad(m[2])}`;}
+  return null;
+}
+// Avg TPV time in minutes. Accepts 6.5 (minutes), "6:30" (m:ss), "0:06:30" (h:mm:ss), or a Sheets duration.
+function parseMinutes(v){
+  if(v==null||v==='') return 0;
+  if(Array.isArray(v)) return (v[0]||0)*60+(v[1]||0)+(v[2]||0)/60;   // GViz timeofday [h,m,s,ms]
+  if(typeof v==='number') return v;
+  const s=String(v).trim();
+  let m=s.match(/^Date\(\d+,\d+,\d+,(\d+),(\d+),(\d+)/);
+  if(m) return (+m[1])*60+(+m[2])+(+m[3])/60;
+  const parts=s.split(':').map(Number);
+  if(parts.length===3&&parts.every(n=>!isNaN(n))) return parts[0]*60+parts[1]+parts[2]/60;
+  if(parts.length===2&&parts.every(n=>!isNaN(n))) return parts[0]+parts[1]/60;
+  const n=parseFloat(s); return isNaN(n)?0:n;
+}
+function fmtMin(min){const t=Math.round(min*60);return `${Math.floor(t/60)}:${pad(t%60)}`;}
+function dayLabel(iso){const [y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);
+  return dt.toLocaleDateString('en-US',{weekday:'short'})+' '+(m)+'/'+d;}
+
+function parseGViz(text){
+  const json=text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
+  if(!json) return [];
+  const data=JSON.parse(json[1]);
+  if(!data.table) return [];
+  return data.table.rows.map(row=>(row.c||[]).map(cell=>cell?(cell.v!==null&&cell.v!==undefined?cell.v:''):''));
+}
+
+// Sheet columns: A Date | B Rep | C TPVs | D TPVs over 5 min | E Avg TPV time
+function toRecords(rows){
+  return rows.map(r=>({
+    date:parseDate(r[0]),
+    rep:String(r[1]||'').trim(),
+    tpvs:Number(r[2])||0,
+    over5:Number(r[3])||0,
+    avgMin:parseMinutes(r[4])
+  })).filter(r=>r.date&&r.rep&&r.date>=CONTEST_START&&r.date<=CONTEST_END);
+}
+
+// ===== DEMO DATA =====
+function demoRecords(){
+  const reps=['Maria','Dee','Carlos','Tasha','Rob','Kev','Jess','Marcus','Ana','Tony','Brit','Sam'];
+  const out=[];const today=todayISO();
+  const days=['2026-12-14','2026-12-15','2026-12-16'];
+  let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+  days.forEach(d=>{ if(d>today && d!==days[0]) return;
+    reps.forEach((rep,i)=>{const t=Math.max(0,Math.round(2+rnd()*7-i*.3));
+      out.push({date:d,rep,tpvs:t,over5:Math.round(t*(.4+rnd()*.5)),avgMin:3.5+rnd()*4});});});
+  return out;
+}
+
+// ===== RENDER =====
+function render(recs){
+  const today=todayISO();
+  const byRep={};
+  recs.forEach(r=>{
+    const k=r.rep.toLowerCase();
+    if(!byRep[k]) byRep[k]={rep:r.rep,tpvs:0,mins:0};
+    byRep[k].tpvs+=r.tpvs; byRep[k].mins+=r.avgMin*r.tpvs;
+  });
+  const reps=Object.values(byRep);
+  document.getElementById('officeTotal').textContent=reps.reduce((s,r)=>s+r.tpvs,0);
+
+  // Days left (Mon–Fri dialing days, counting today)
+  const left=DAILY_DAYS.filter(d=>d>=today).length;
+  document.getElementById('daysLeft').textContent=today>CONTEST_END?'FINAL':left;
+  document.getElementById('daysLeftLbl').textContent=today>CONTEST_END?'Contest over':(today<CONTEST_START?'Starts Dec 14':'Dialing days left');
+
+  // Top 3 + chasers
+  const ranked=[...reps].sort((a,b)=>b.tpvs-a.tpvs||a.rep.localeCompare(b.rep));
+  const prizes=['$1,000','$500','$250'];
+  const podOrder=[1,0,2];
+  document.getElementById('podium').innerHTML=podOrder.map(i=>{
+    const r=ranked[i];const cls='p'+(i+1);const place=['1st Place','2nd Place','3rd Place'][i];
+    return `<div class="pod ${cls}"><div class="place">${place}</div>
+      <div class="name">${r?esc(r.rep):'—'}</div>
+      <div class="num">${r?r.tpvs:0}</div><div class="lbl">TPVs</div>
+      <div class="money">${prizes[i]}</div></div>`;}).join('');
+  const third=ranked[2]?ranked[2].tpvs:0;
+  const max=ranked[0]?ranked[0].tpvs||1:1;
+  const chasers=ranked.slice(3,3+SHOW_CHASERS);
+  document.getElementById('chasers').innerHTML=chasers.length?chasers.map((r,i)=>{
+    const gap=third-r.tpvs;
+    return `<div class="row"><div class="bar" style="width:${Math.round(r.tpvs/max*100)}%"></div>
+      <div class="rk">${i+4}</div><div class="nm">${esc(r.rep)}</div>
+      <div class="val">${r.tpvs}<span class="sub">${gap>0?gap+' back of 3rd':'tied for 3rd'}</span></div></div>`;}).join('')
+    :'<div class="empty">Waiting on numbers…</div>';
+
+  // Daily prize (today)
+  const isDaily=DAILY_DAYS.includes(today);
+  const todayRecs=recs.filter(r=>r.date===today);
+  let dailyHTML='';
+  if(today<CONTEST_START){dailyHTML='<div class="empty">Contest starts Monday, Dec 14</div>';}
+  else if(today>CONTEST_END){dailyHTML='<div class="empty">Contest is over — see daily winners below</div>';}
+  else if(!isDaily){dailyHTML='<div class="empty">No daily prize today — Saturday TPVs still count toward Top 3</div>';}
+  else{
+    const dRank=todayRecs.filter(r=>r.over5>0).sort((a,b)=>b.over5-a.over5);
+    const top=dRank[0]?dRank[0].over5:0;
+    dailyHTML=dRank.length?dRank.slice(0,SHOW_DAILY).map((r,i)=>`<div class="row ${r.over5===top?'lead':''}">
+      <div class="rk">${r.over5===top?'★':i+1}</div><div class="nm">${esc(r.rep)}</div>
+      <div class="val">${r.over5}<span class="sub">over 5 min</span></div></div>`).join('')
+      :'<div class="empty">No numbers in yet today</div>';
+  }
+  document.getElementById('daily').innerHTML=dailyHTML;
+  document.getElementById('dailyTitle').textContent="Today's Daily Prize · "+dayLabel(today);
+
+  // Best TPV avg
+  const avgRanked=reps.filter(r=>r.tpvs>0).map(r=>({...r,avg:r.mins/r.tpvs}))
+    .sort((a,b)=>(b.tpvs>=MIN_TPVS_FOR_AVG)-(a.tpvs>=MIN_TPVS_FOR_AVG)||b.avg-a.avg);
+  const qual=avgRanked.filter(r=>r.tpvs>=MIN_TPVS_FOR_AVG);
+  let avgRows=qual.slice(0,SHOW_AVG);
+  if(avgRows.length<SHOW_AVG){
+    const notYet=avgRanked.filter(r=>r.tpvs<MIN_TPVS_FOR_AVG).slice(0,SHOW_AVG-avgRows.length);
+    avgRows=avgRows.concat(notYet);
+  }
+  document.getElementById('avg').innerHTML=avgRows.length?avgRows.map((r,i)=>{
+    const ok=r.tpvs>=MIN_TPVS_FOR_AVG;
+    return `<div class="row ${ok&&i===0?'lead':''} ${ok?'':'dim'}">
+      <div class="rk">${ok?(i===0?'★':i+1):'–'}</div><div class="nm">${esc(r.rep)}</div>
+      <div class="val">${fmtMin(r.avg)}<span class="sub">${ok?r.tpvs+' TPVs':(MIN_TPVS_FOR_AVG-r.tpvs)+' more to qualify'}</span></div></div>`;}).join('')
+    :'<div class="empty">Waiting on numbers…</div>';
+
+  // Daily winners strip
+  document.getElementById('days').innerHTML=DAILY_DAYS.map(d=>{
+    const dr=recs.filter(r=>r.date===d&&r.over5>0);
+    let w='—';
+    if(dr.length){const top=Math.max(...dr.map(r=>r.over5));
+      const names=dr.filter(r=>r.over5===top).map(r=>r.rep);
+      w=(d===today?'Leading: ':'')+names.join(' / ')+' ('+top+')';}
+    const cls=d===today?'today':(d>today?'future':'');
+    return `<div class="day ${cls}"><div class="d">${dayLabel(d)}</div><div class="w">${esc(w)}</div></div>`;}).join('');
+  fitLists();
+}
+
+// Hide list rows that don't fully fit, so nothing shows half cut off on the TV.
+function fitLists(){
+  document.querySelectorAll('.list').forEach(list=>{
+    const rows=[...list.children];rows.forEach(r=>r.style.display='');
+    const bottom=list.getBoundingClientRect().bottom;
+    rows.forEach(r=>{if(r.getBoundingClientRect().bottom>bottom+1) r.style.display='none';});
+  });
+}
+window.addEventListener('resize',fitLists);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitLists);
+
+// ===== SYNC =====
+async function fetchData(){
+  const status=document.getElementById('syncStatus');
+  if(!SHEET_ID){
+    status.className='sync-status demo';status.textContent='DEMO NUMBERS — SHEET NOT LINKED';
+    render(demoRecords());return;
+  }
+  status.className='sync-status loading';status.textContent='SYNCING…';
+  try{
+    const res=await fetch(SHEET_URL+'&_='+Date.now());
+    if(!res.ok) throw new Error('fetch failed');
+    render(toRecords(parseGViz(await res.text())));
+    status.className='sync-status ok';status.textContent='✓ LIVE';
+    document.getElementById('lastSync').textContent='LAST SYNC: '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  }catch(e){
+    status.className='sync-status err';status.textContent='SYNC ERROR — RETRYING';console.error(e);
+  }
+}
+
+// Snow
+(function(){const s=document.getElementById('snow');for(let i=0;i<40;i++){const f=document.createElement('div');
+  f.className='flake';f.textContent='❄';f.style.left=Math.random()*100+'vw';
+  f.style.fontSize=(0.8+Math.random()*1.4)+'vh';f.style.animationDuration=(10+Math.random()*14)+'s';
+  f.style.animationDelay=(-Math.random()*20)+'s';s.appendChild(f);}})();
+
+fetchData();
+setInterval(fetchData,60000);
+// Reload the page once an hour so the date and layout stay fresh on the TV.
+setTimeout(()=>location.reload(),3600000);
+</script>
+</body>
+</html>
