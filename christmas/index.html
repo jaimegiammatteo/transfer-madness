@@ -141,7 +141,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
           <div class="p-title">Best TPV Avg</div>
           <div class="p-prize">$150</div>
         </div>
-        <div class="p-note" id="avgNote">Longest average TPV time · 10+ TPVs (4:00+) to qualify</div>
+        <div class="p-note" id="avgNote">Longest average TPV time · all TPVs count · 10+ to qualify</div>
         <div class="list" id="avg"></div>
       </div>
     </div>
@@ -149,7 +149,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
   <div class="days" id="days"></div>
   <div class="footer">
-    <div>Only TPVs 4:00+ count · Daily prize Mon–Fri, 5:00+ · Saturday counts toward Top 3 &amp; Best TPV Avg</div>
+    <div>Top 3: TPVs 4:00+ · Daily prize Mon–Fri: 5:00+ · Best TPV Avg: all TPVs · Saturday counts toward Top 3 &amp; Best TPV Avg</div>
     <div>Winners announced Wednesday, Dec 23</div>
   </div>
 </div>
@@ -220,12 +220,11 @@ function parseGViz(text){
 }
 
 // Sheet columns (one row per transfer): A Timestamp | B Rep (Fronter) | C TPV length
-const MIN_SECS = 240;  // TPVs under 4:00 don't count in the contest at all
+const MIN_SECS = 240;  // TPVs under 4:00 don't count toward Top 3 / office total (Best TPV Avg uses all)
 const OVER_SECS = 300; // daily prize: 5:00 or longer
 function toRecords(rows){
   return rows.map(r=>({date:parseDate(r[0]),key:repKey(r[1]),rep:repName(r[1]),secs:parseSecs(r[2])}))
-    .filter(r=>r.date&&r.key&&r.key!=='fronter'&&r.date>=CONTEST_START&&r.date<=CONTEST_END)
-    .filter(r=>r.secs!=null&&r.secs>=MIN_SECS);
+    .filter(r=>r.date&&r.key&&r.key!=='fronter'&&r.date>=CONTEST_START&&r.date<=CONTEST_END);
 }
 
 // ===== DEMO DATA =====
@@ -235,7 +234,7 @@ function demoRecords(){
   let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
   ['2026-12-14','2026-12-15','2026-12-16'].forEach((d,di)=>{ if(di>0&&d>today) return;
     reps.forEach((rep,i)=>{const n=Math.max(0,Math.round(2+rnd()*7-i*.3));
-      for(let k=0;k<n;k++) out.push({date:d,key:rep.toLowerCase(),rep,secs:Math.round(240+rnd()*600)});});});
+      for(let k=0;k<n;k++) out.push({date:d,key:rep.toLowerCase(),rep,secs:Math.round(120+rnd()*600)});});});
   return out;
 }
 
@@ -245,8 +244,8 @@ function render(recs){
   const byRep={};
   recs.forEach(r=>{
     if(!byRep[r.key]) byRep[r.key]={rep:r.rep,tpvs:0,secs:0,timed:0};
-    const b=byRep[r.key]; b.tpvs++;
-    if(r.secs!=null){b.secs+=r.secs;b.timed++;}
+    const b=byRep[r.key];
+    if(r.secs!=null){b.secs+=r.secs;b.timed++;if(r.secs>=MIN_SECS) b.tpvs++;}
   });
   // Per-day counts of TPVs over 5 minutes
   const over5=(d)=>{const m={};recs.filter(r=>r.date===d&&r.secs!=null&&r.secs>=OVER_SECS)
@@ -298,18 +297,18 @@ function render(recs){
 
   // Best TPV avg
   const avgRanked=reps.filter(r=>r.timed>0).map(r=>({...r,avg:r.secs/r.timed}))
-    .sort((a,b)=>(b.tpvs>=MIN_TPVS_FOR_AVG)-(a.tpvs>=MIN_TPVS_FOR_AVG)||b.avg-a.avg);
-  const qual=avgRanked.filter(r=>r.tpvs>=MIN_TPVS_FOR_AVG);
+    .sort((a,b)=>(b.timed>=MIN_TPVS_FOR_AVG)-(a.timed>=MIN_TPVS_FOR_AVG)||b.avg-a.avg);
+  const qual=avgRanked.filter(r=>r.timed>=MIN_TPVS_FOR_AVG);
   let avgRows=qual.slice(0,SHOW_AVG);
   if(avgRows.length<SHOW_AVG){
-    const notYet=avgRanked.filter(r=>r.tpvs<MIN_TPVS_FOR_AVG).slice(0,SHOW_AVG-avgRows.length);
+    const notYet=avgRanked.filter(r=>r.timed<MIN_TPVS_FOR_AVG).slice(0,SHOW_AVG-avgRows.length);
     avgRows=avgRows.concat(notYet);
   }
   document.getElementById('avg').innerHTML=avgRows.length?avgRows.map((r,i)=>{
-    const ok=r.tpvs>=MIN_TPVS_FOR_AVG;
+    const ok=r.timed>=MIN_TPVS_FOR_AVG;
     return `<div class="row ${ok&&i===0?'lead':''} ${ok?'':'dim'}">
       <div class="rk">${ok?(i===0?'★':i+1):'–'}</div><div class="nm">${esc(r.rep)}</div>
-      <div class="val">${fmtSecs(r.avg)}<span class="sub">${ok?r.tpvs+' TPVs':(MIN_TPVS_FOR_AVG-r.tpvs)+' more to qualify'}</span></div></div>`;}).join('')
+      <div class="val">${fmtSecs(r.avg)}<span class="sub">${ok?r.timed+' TPVs':(MIN_TPVS_FOR_AVG-r.timed)+' more to qualify'}</span></div></div>`;}).join('')
     :'<div class="empty">Waiting on numbers…</div>';
 
   // Daily winners strip
