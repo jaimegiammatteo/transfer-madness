@@ -85,12 +85,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .empty{font-size:2.2vh;color:var(--muted);text-align:center;padding:2vh 0;letter-spacing:.15vh;}
 
 /* DAILY WINNERS STRIP */
-.days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.6vw;flex-shrink:0;}
+.days{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.6vw;flex-shrink:0;}
 .day{background:var(--panel2);border:1px solid var(--border);border-radius:.9vh;padding:.7vh .4vw;text-align:center;min-width:0;}
 .day.today{border-color:var(--gold);}
 .day .d{font-size:1.3vh;letter-spacing:.2vh;color:var(--muted);text-transform:uppercase;}
 .day .w{font-family:'Bebas Neue',sans-serif;font-size:2vh;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .day.future .w{color:var(--muted);}
+.day.sat{border-style:dashed;}
+.day.sat .w{font-size:1.7vh;color:var(--muted);}
 
 .footer{display:flex;justify-content:space-between;font-size:1.3vh;letter-spacing:.25vh;color:var(--muted);flex-shrink:0;text-transform:uppercase;}
 .refresh-btn{background:var(--panel);border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:1.3vh;letter-spacing:.2vh;padding:.4vh 1vh;border-radius:.8vh;cursor:pointer;opacity:.5;}
@@ -167,6 +169,8 @@ const SHOW_AVG = 6;
 // Contest dialing days for the daily prize (Mon–Fri). Saturday Dec 19 counts for totals only.
 const DAILY_DAYS = ['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-21','2026-12-22','2026-12-23'];
 const CONTEST_START = '2026-12-14', CONTEST_END = '2026-12-23';
+// Days shown in the bottom strip (includes Saturday, which has no daily prize but counts toward Top 3).
+const STRIP_DAYS = ['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19','2026-12-21','2026-12-22','2026-12-23'];
 
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_TAB)}`;
 
@@ -312,7 +316,12 @@ function render(recs){
     :'<div class="empty">Waiting on numbers…</div>';
 
   // Daily winners strip
-  document.getElementById('days').innerHTML=DAILY_DAYS.map(d=>{
+  document.getElementById('days').innerHTML=STRIP_DAYS.map(d=>{
+    if(!DAILY_DAYS.includes(d)){
+      const n=recs.filter(r=>r.date===d&&r.secs!=null&&r.secs>=MIN_SECS).length;
+      const cls=d===today?'today':(d>today?'future':'');
+      return `<div class="day sat ${cls}"><div class="d">${dayLabel(d)}</div><div class="w">${d>today?'Counts for Top 3':n+' TPVs · Top 3'}</div></div>`;
+    }
     const dr=over5(d);
     let w='—';
     if(dr.length){const top=Math.max(...dr.map(r=>r.over5));
