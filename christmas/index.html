@@ -155,7 +155,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   <div class="days" id="days"></div>
   <div class="footer">
     <div>Top 3: TPVs 4:00+ · Daily prize Mon–Fri: 5:00+ · Best TPV Avg: all TPVs · Saturday counts toward Top 3 &amp; Best TPV Avg</div>
-    <div>Winners announced Wednesday, Dec 23</div>
+    <div>Ties go to higher avg TPV · Winners announced Wednesday, Dec 23</div>
   </div>
 </div>
 
@@ -255,8 +255,11 @@ function render(recs){
     if(r.secs!=null){b.secs+=r.secs;b.timed++;if(r.secs>=MIN_SECS) b.tpvs++;}
   });
   // Per-day counts of TPVs over 5 minutes
-  const over5=(d)=>{const m={};recs.filter(r=>r.date===d&&r.secs!=null&&r.secs>=OVER_SECS)
-    .forEach(r=>{m[r.key]=m[r.key]||{rep:r.rep,over5:0};m[r.key].over5++;});return Object.values(m);};
+  // Per-day TPVs 5:00+, ranked; ties broken by that day's avg TPV length (all TPVs that day).
+  const over5=(d)=>{const m={};recs.filter(r=>r.date===d&&r.secs!=null).forEach(r=>{
+      m[r.key]=m[r.key]||{rep:r.rep,over5:0,secs:0,n:0};const x=m[r.key];x.secs+=r.secs;x.n++;if(r.secs>=OVER_SECS)x.over5++;});
+    return Object.values(m).filter(x=>x.over5>0).map(x=>({...x,avg:x.secs/x.n}))
+      .sort((a,b)=>b.over5-a.over5||b.avg-a.avg||a.rep.localeCompare(b.rep));};
   const reps=Object.values(byRep);
   document.getElementById('officeTotal').textContent=reps.reduce((s,r)=>s+r.tpvs,0);
 
@@ -266,7 +269,9 @@ function render(recs){
   document.getElementById('daysLeftLbl').textContent=today>CONTEST_END?'Contest over':(today<CONTEST_START?'Starts Dec 14':'Dialing days left');
 
   // Top 3 + chasers
-  const ranked=[...reps].sort((a,b)=>b.tpvs-a.tpvs||a.rep.localeCompare(b.rep));
+  // Ties broken by higher avg TPV length (same avg as Best TPV Avg).
+  const avgOf=r=>r.timed?r.secs/r.timed:0;
+  const ranked=[...reps].sort((a,b)=>b.tpvs-a.tpvs||avgOf(b)-avgOf(a)||a.rep.localeCompare(b.rep));
   const prizes=['$1,000','$500','$250'];
   const podOrder=[1,0,2];
   document.getElementById('podium').innerHTML=podOrder.map(i=>{
@@ -282,7 +287,7 @@ function render(recs){
     const gap=third-r.tpvs;
     return `<div class="row"><div class="bar" style="width:${Math.round(r.tpvs/max*100)}%"></div>
       <div class="rk">${i+4}</div><div class="nm">${esc(r.rep)}</div>
-      <div class="val">${r.tpvs}<span class="sub">${gap>0?gap+' back of 3rd':'tied for 3rd'}</span></div></div>`;}).join('')
+      <div class="val">${r.tpvs}<span class="sub">${gap>0?gap+' back of 3rd':'tied — 3rd wins on avg'}</span></div></div>`;}).join('')
     :'<div class="empty">Waiting on numbers…</div>';
 
   // Daily prize (today)
@@ -292,10 +297,9 @@ function render(recs){
   else if(today>CONTEST_END){dailyHTML='<div class="empty">Contest is over — see daily winners below</div>';}
   else if(!isDaily){dailyHTML='<div class="empty">No daily prize today — Saturday TPVs still count toward Top 3</div>';}
   else{
-    const dRank=over5(today).sort((a,b)=>b.over5-a.over5||a.rep.localeCompare(b.rep));
-    const top=dRank[0]?dRank[0].over5:0;
-    dailyHTML=dRank.length?dRank.slice(0,SHOW_DAILY).map((r,i)=>`<div class="row ${r.over5===top?'lead':''}">
-      <div class="rk">${r.over5===top?'★':i+1}</div><div class="nm">${esc(r.rep)}</div>
+    const dRank=over5(today);
+    dailyHTML=dRank.length?dRank.slice(0,SHOW_DAILY).map((r,i)=>`<div class="row ${i===0?'lead':''}">
+      <div class="rk">${i===0?'★':i+1}</div><div class="nm">${esc(r.rep)}</div>
       <div class="val">${r.over5}<span class="sub">5:00+</span></div></div>`).join('')
       :'<div class="empty">No numbers in yet today</div>';
   }
@@ -327,9 +331,7 @@ function render(recs){
     }
     const dr=over5(d);
     let w='—';
-    if(dr.length){const top=Math.max(...dr.map(r=>r.over5));
-      const names=dr.filter(r=>r.over5===top).map(r=>r.rep);
-      w=(d===today?'Leading: ':'')+names.join(' / ')+' ('+top+')';}
+    if(dr.length){w=(d===today?'Leading: ':'')+dr[0].rep+' ('+dr[0].over5+')';}
     const cls=d===today?'today':(d>today?'future':'');
     return `<div class="day ${cls}"><div class="d">${dayLabel(d)}</div><div class="w">${esc(w)}</div></div>`;}).join('');
   fitLists();
