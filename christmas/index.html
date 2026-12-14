@@ -27,11 +27,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .header{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative;padding-bottom:1vh;}
 .header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
   background:repeating-linear-gradient(90deg,var(--red) 0 24px,#fff 24px 36px,var(--green) 36px 60px,#fff 60px 72px);}
-.h-title{font-family:'Bebas Neue',sans-serif;font-size:5.2vh;letter-spacing:.4vh;line-height:1;}
-.h-title .t-red{color:#FF3B47;text-shadow:0 0 1.2vh rgba(255,59,71,.55);}
-.h-title .t-green{color:#3BE07F;text-shadow:0 0 1.2vh rgba(59,224,127,.5);}
-.h-title .t-white{color:#FFFFFF;text-shadow:0 0 1vh rgba(255,255,255,.35);}
-.h-title .t-gold{color:var(--gold);text-shadow:0 0 1.2vh rgba(255,200,61,.5);}
+.h-eyebrow{margin-top:.6vh;font-size:1.6vh;letter-spacing:.8vh;color:#FF4B55;font-weight:700;text-transform:uppercase;line-height:1;margin-bottom:.4vh;}
+.h-title{font-family:'Bebas Neue',sans-serif;font-size:6vh;letter-spacing:.5vh;line-height:1;
+  background:linear-gradient(180deg,#FFF6D6 0%,#FFD36B 45%,#C98F2A 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 1vh rgba(255,200,61,.25));}
 .h-sub{font-size:1.6vh;letter-spacing:.4vh;color:var(--muted);text-transform:uppercase;}
 .h-mid{display:flex;gap:1.2vw;align-items:center;}
 .pill{font-family:'Bebas Neue',sans-serif;border:1px solid var(--border);background:var(--panel);border-radius:1vh;padding:.6vh 1.2vw;text-align:center;}
@@ -107,7 +106,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 <div class="app">
   <div class="header">
     <div>
-      <div class="h-title"><span class="t-gold">★</span> <span class="t-white">TGM</span> <span class="t-red">Christmas</span> <span class="t-green">Contest</span> <span class="t-gold">★</span></div>
+      <div class="h-eyebrow">TGM · 2026</div>
+      <div class="h-title">Christmas Contest</div>
       <div class="h-sub">Dec 14 – Dec 23 · $2,500 in prizes</div>
     </div>
     <div class="h-mid">
